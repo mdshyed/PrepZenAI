@@ -129,7 +129,7 @@ function LandingPage() {
         </div>
 
         <div className="text-sm bg-gray-50 text-secondary text-center p-5 mt-5">
-          Made With ❤️ By <span className="text-amber-600">Nitesh Giri</span>
+          Made With ❤️ By <span className="text-amber-600">Mohammad Shyed</span>
         </div>
 
       </div>

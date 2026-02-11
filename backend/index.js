@@ -37,11 +37,11 @@ app.use(
 const mockProtect = (req, res, next) => {
   const token = req.headers.authorization;
   if (token && token.startsWith("Bearer ")) {
-    // Mock user data
+    // Mock user data (generic, backend-only)
     req.user = {
       id: "mock-user-id",
-      name: "Test User",
-      email: "test@example.com"
+      name: "User",
+      email: "user@example.com"
     };
     next();
   } else {
@@ -68,14 +68,24 @@ app.post("/api/auth/register", (req, res) => {
 
 app.post("/api/auth/login", (req, res) => {
   console.log("Login request received:", req.body);
+
+  const { email } = req.body;
+  const emailNamePart = (email || "").split("@")[0] || "User";
+  const displayName =
+    emailNamePart
+      .split(/[._-]/)
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(" ") || "User";
+
   res.status(200).json({
     message: "User logged in successfully (mock)",
     _id: "mock-user-id",
-    name: "Test User",
-    email: req.body.email,
+    name: displayName,
+    email,
     profileImageUrl: null,
     token: "mock-jwt-token-" + Date.now(),
-    success: true
+    success: true,
   });
 });
 

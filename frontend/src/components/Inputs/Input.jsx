@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
-import {FaRegEye, FaRegEyeSlash} from 'react-icons/fa6'
-function Input({value, onChange, lable, placeholder, type, disabled}) {
+import { FaRegEye, FaRegEyeSlash } from 'react-icons/fa6'
+
+function Input({ value, onChange, label, placeholder, type, disabled }) {
 
     const [showPassword, setShowPassword] = useState(false);
 
@@ -9,7 +10,7 @@ function Input({value, onChange, lable, placeholder, type, disabled}) {
     };
   return (
     <div>
-        <lable className="text-[13px] text-slate-800">{lable}</lable>
+        <label className="text-[13px] text-slate-800">{label}</label>
 
         <div className="input-box">
             <input

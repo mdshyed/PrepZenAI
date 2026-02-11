@@ -1,5 +1,4 @@
 import React, { createContext, useEffect, useState } from "react";
-import { BASE_URL } from "../utils/apiPaths";
 
 export const UserContext = createContext();
 
@@ -12,36 +11,23 @@ const UserProvider = ({ children }) => {
     checkUserSession();
   }, []);
 
-  const checkUserSession = async () => {
+  const checkUserSession = () => {
     try {
       const token = localStorage.getItem("token");
-      if (!token) {
+      const storedUser = localStorage.getItem("user");
+
+      if (!token || !storedUser) {
         setLoading(false);
         return;
       }
 
-      console.log("Checking user session...");
-
-      const response = await fetch(`${BASE_URL}/api/auth/profile`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        const userData = await response.json();
-        console.log("User session valid:", userData);
-        setUser({ ...userData, token });
-      } else {
-        console.log("Invalid session, clearing token");
-        localStorage.removeItem("token");
-        setUser(null);
-      }
+      const parsedUser = JSON.parse(storedUser);
+      console.log("Restoring user session from storage:", parsedUser);
+      setUser(parsedUser);
     } catch (error) {
-      console.error("Session check failed:", error);
+      console.error("Session restore failed:", error);
       localStorage.removeItem("token");
+      localStorage.removeItem("user");
       setUser(null);
     } finally {
       setLoading(false);
@@ -54,6 +40,7 @@ const UserProvider = ({ children }) => {
     if (userData.token) {
       localStorage.setItem("token", userData.token);
     }
+    localStorage.setItem("user", JSON.stringify(userData));
     setLoading(false);
   };
 
@@ -61,6 +48,7 @@ const UserProvider = ({ children }) => {
     console.log("Clearing user context");
     setUser(null);
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setLoading(false);
   };
 

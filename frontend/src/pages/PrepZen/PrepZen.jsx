@@ -1,7 +1,7 @@
-import React, { use, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import moment from 'moment';
-import { AnimatePresence, motion, number } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { LuCircleAlert, LuListCollapse } from 'react-icons/lu';
 import { toast } from 'react-hot-toast';
 import DashboardLayout from '../../components/Layouts/DashboardLayout';
@@ -66,16 +66,15 @@ function PrepZen() {
     }
   }
 
-  const toggleQuestionPinStatus = async (questionId) => {
+  const toggleQuestionPinStatus = async (questionId, isPinned) => {
     // API call to pin/unpin a question
     try{
       const response = await axiosInstance.post(
-        API_PATHS.QUESTION.PIN(questionId)
+        API_PATHS.QUESTION.PIN(questionId),
+        { isPinned }
       );
 
-      console.log(response);
-
-      if( response.data && response.data.question){
+      if (response.data && response.data.success) {
         fetchSessionDetailsById();
       }
     }catch(error){
@@ -97,19 +96,28 @@ function PrepZen() {
         }
       );
 
-      const generatedQuestions = aiResponse.data;
+      const aiData = aiResponse.data;
+      const generatedQuestions = Array.isArray(aiData)
+        ? aiData
+        : aiData?.questions || [];
+
+      if (!generatedQuestions.length) {
+        throw new Error("No questions were generated. Please try again.");
+      }
 
       const response = await axiosInstance.post(
         API_PATHS.QUESTION.ADD_TO_SESSION,
         {
           sessionId,
-          question: generatedQuestions,
+          questions: generatedQuestions,
         }
       );
 
-      if (response.data) {
+      if (response.data && response.data.success) {
         toast.success("Successfully added more questions");
         fetchSessionDetailsById();
+      } else {
+        throw new Error("Failed to add questions. Please try again.");
       }
     } catch (error) {
       if(error.response && error.response.data.message){
@@ -183,7 +191,7 @@ function PrepZen() {
                           generateConceptExplanation(data?.question)
                         }
                         isPinned={data?.isPinned}
-                        onTogglePin={() => toggleQuestionPinStatus(data?._id)}
+                        onTogglePin={() => toggleQuestionPinStatus(data?._id, data?.isPinned)}
                       />
 
                     {!isLoading && 
